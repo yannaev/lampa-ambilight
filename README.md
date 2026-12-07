@@ -1,21 +1,21 @@
 # Lampa Ambilight
 
-Experimental video capture diagnostic for Lampa on LG webOS. Version 0.2.0.
+Experimental WebGL video capture and performance benchmark for Lampa on LG webOS. Version 0.3.0.
 
 ## Installation
 
-Enable GitHub Pages from main / root. Add this extension URL in Lampa and restart:
+Enable GitHub Pages from main / root. Remove the previous extension, add the following URL in Lampa, and restart:
 
-https://yannaev.github.io/lampa-ambilight/ambilight.js?v=0.2.0
+https://yannaev.github.io/lampa-ambilight/ambilight.js?v=0.3.0
 
-Remove the previous extension URL first. Verify the panel says v0.2.0.
+## Benchmark
 
-## Diagnostics
+Play a continuous, bright, moving non-DRM video for about three minutes. The test automatically runs a 10-second baseline without capture, 18 eight-second WebGL capture stages (64×36, 32×18 and 128×72 at 5, 10, 15, 25, 30 and 60 target FPS), and a final 10-second baseline. Playback interruption during a stage resets the benchmark. Capture stops on completion or error.
 
-Play a bright, moving, non-DRM video. The panel independently tests Canvas 2D, WebGL texture upload/readback, and VideoFrame.copyTo (when supported). WebGL first verifies rendering using a known red texture. VideoDecoder availability is reported but independent decoding is not implemented.
+Each stage reports target/actual capture FPS, mean and p95 processing time in milliseconds, dropped/total playback counter deltas if exposed by the browser, and maximum sampled LED channel intensity. Live metrics include CPU-observed upload, draw, readback and color processing durations. WebGL calls can be asynchronous, so these are not isolated GPU timings. Actual capture FPS may include repeated source frames. The benchmark computes 200 perimeter RGB zones, but does not transmit them. No network bridge or hardware is needed.
 
-CAPTURE OK means non-black pixels were returned; confirm the preview follows the actual video. BLACK FRAME may indicate hardware overlay restrictions or a dark scene. SecurityError may indicate cross-origin restrictions. Unsupported APIs are reported separately.
+Take a photograph of the completed result table. Reload the app to rerun. Disable/remove the extension and restart to remove the panel.
 
-Canvas and WebGL run at approximately 2 FPS; VideoFrame is tested every two seconds to limit overhead. No images or telemetry are sent over the network. Remove the extension and restart to stop the diagnostic.
+WebGL capture was demonstrated on one LG television with v0.2.0; this benchmark has not yet been validated on that hardware. No claim is made about other webOS versions, DRM content, end-to-end LED latency, or sustained thermal performance.
 
-LG hardware compatibility remains unverified. MIT license.
+MIT license.
