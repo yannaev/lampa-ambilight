@@ -1,25 +1,21 @@
 # Lampa Ambilight
 
-Experimental HTML5 video capture diagnostic for Lampa on LG webOS. Version 0.1.0.
+Experimental video capture diagnostic for Lampa on LG webOS. Version 0.2.0.
 
 ## Installation
 
-Enable GitHub Pages in Settings → Pages → Deploy from a branch → main → / (root). Add the following extension URL in Lampa and restart the app:
+Enable GitHub Pages from main / root. Add this extension URL in Lampa and restart:
 
-https://yannaev.github.io/lampa-ambilight/ambilight.js
+https://yannaev.github.io/lampa-ambilight/ambilight.js?v=0.2.0
+
+Remove the previous extension URL first. Verify the panel says v0.2.0.
 
 ## Diagnostics
 
-Play a non-DRM video with a bright scene. The panel displays a 64×36 preview at approximately 4 FPS.
+Play a bright, moving, non-DRM video. The panel independently tests Canvas 2D, WebGL texture upload/readback, and VideoFrame.copyTo (when supported). WebGL first verifies rendering using a known red texture. VideoDecoder availability is reported but independent decoding is not implemented.
 
-- NO VIDEO: no HTML5 video element is visible to the plugin.
-- WAITING FOR FRAME: video exists but is not ready.
-- CAPTURE OK: readable non-black pixels; verify that the preview follows the actual video.
-- BLACK FRAME: try a bright scene; hardware video overlays may prevent capture.
-- SecurityError: canvas access is blocked, commonly by cross-origin restrictions.
+CAPTURE OK means non-black pixels were returned; confirm the preview follows the actual video. BLACK FRAME may indicate hardware overlay restrictions or a dark scene. SecurityError may indicate cross-origin restrictions. Unsupported APIs are reported separately.
 
-The panel is intentionally visible even outside playback. Disable/remove the extension and restart Lampa to remove it.
+Canvas and WebGL run at approximately 2 FPS; VideoFrame is tested every two seconds to limit overhead. No images or telemetry are sent over the network. Remove the extension and restart to stop the diagnostic.
 
-This prototype does not transmit images, connect to WLED, or require root. Actual LG compatibility is unverified. A future bridge could send local color data to WLED via DDP if capture succeeds.
-
-MIT license.
+LG hardware compatibility remains unverified. MIT license.
