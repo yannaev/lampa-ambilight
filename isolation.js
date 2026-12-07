@@ -1,4 +1,4 @@
-/* Lampa Ambilight POC v0.3.1 | MIT */
+/* Lampa Ambilight POC v0.3.2 | MIT */
 (function () {
     'use strict';
     if (window.__lampaAmbilightPOC) return;
@@ -8,7 +8,7 @@
         panel.style.cssText='position:fixed;top:12px;right:12px;z-index:2147483647;background:#111;color:#fff;padding:10px;border:1px solid #aaa;font:16px monospace;pointer-events:none;max-width:90vw;';
         document.body.appendChild(panel);
         function line(t){var e=document.createElement('div');e.textContent=t;panel.appendChild(e);return e;}
-        line('Ambilight isolation v0.3.1');
+        line('Ambilight isolation v0.3.2');
         var status=line('Waiting for playing video'), metrics=line(''), geometry=line('');
         var log=document.createElement('pre');log.style.cssText='font:inherit;margin:5px 0;white-space:pre-wrap;';panel.appendChild(log);
         var stages=[
@@ -22,6 +22,7 @@
             {name:'F RELEASE',sec:25,mode:'release'}
         ];
         var canvas=null,gl=null,resources=[],video=null,src='',index=-1,t0=0,due=0,count=0,max=0,sum=0,rows=[],timer=null,stopped=false,pixels=new Uint8Array(64*36*4),baseGeometry='';
+        var stableSince=0, interruptedAt=0, lastMedia=-1;
         var now=window.performance&&performance.now?function(){return performance.now();}:function(){return Date.now();};
         function release(){
             if(gl){
@@ -99,8 +100,21 @@
             timer=setTimeout(tick,20);
             var vs=document.querySelectorAll('video'),v=null;
             for(var i=0;i<vs.length;i++)if(!vs[i].paused&&!vs[i].ended&&!vs[i].seeking&&vs[i].readyState>=2&&vs[i].videoWidth>0){v=vs[i];break;}
-            if(!v){if(index>=0)stop('INTERRUPTED - reload Lampa to repeat');return;}
-            if(index>=0&&(v!==video||(v.currentSrc||v.src||'')!==src)){stop('VIDEO CHANGED - reload to repeat');return;}
+            if(!v || v.readyState<3){
+                stableSince=0; lastMedia=-1;
+                if(index>=0 && !interruptedAt) interruptedAt=now();
+                status.textContent='WAITING - playback paused or buffering';
+                return;
+            }
+            var currentSrc=v.currentSrc||v.src||'';
+            if(index>=0&&(v!==video||currentSrc!==src)){
+                release();tex=fb=program=null;index=-1;rows=[];log.textContent='';stableSince=0;interruptedAt=0;lastMedia=-1;
+            }
+            if(!stableSince){stableSince=now();lastMedia=v.currentTime;}
+            if(now()-stableSince<3000 || (index<0 && v.currentTime-lastMedia<1)){
+                status.textContent='WAITING - stable playback (3s)';return;
+            }
+            if(interruptedAt){var gap=now()-interruptedAt;t0+=gap;due=now();interruptedAt=0;}
             try{
                 if(index<0){video=v;src=v.currentSrc||v.src||'';baseGeometry=geom(v);enter();}
                 if(stopped)return;
