@@ -19,3 +19,11 @@ Take a photograph of the completed result table. Reload the app to rerun. Disabl
 WebGL capture was demonstrated on one LG television with v0.2.0; this benchmark has not yet been validated on that hardware. No claim is made about other webOS versions, DRM content, end-to-end LED latency, or sustained thermal performance.
 
 MIT license.
+
+## Video quality isolation experiment (v0.3.1)
+
+Disable all earlier Ambilight extensions and restart Lampa. Add:
+
+https://yannaev.github.io/lampa-ambilight/isolation.js?v=0.3.1
+
+Play a continuous bright non-DRM widescreen film with known aspect ratio. Observe the actual film, not just the diagnostic text. The 130-second experiment progresses through a baseline, detached WebGL context creation, one texture upload, one capture/readback (including another upload), continuous capture at 1/5/15 FPS, and resource deletion with explicit context-loss request when supported. No canvas is attached to the DOM and no player CSS is changed. Stages are cumulative until release; a persistent effect from an earlier stage may carry forward. The panel reports video dimensions, CSS box dimensions, object-fit, RGB maximum, sample count and mean capture duration. Unchanged DOM geometry does not establish unchanged hardware video output. Note the first stage where aspect ratio, black bars, sharpness or playback changes, and whether release restores quality. Stop playback or remove the extension and restart if quality deteriorates. The experiment is not yet validated on LG hardware. No data are transmitted.
