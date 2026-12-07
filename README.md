@@ -35,3 +35,11 @@ Disable previous diagnostic plugins, restart Lampa and install:
 https://yannaev.github.io/lampa-ambilight/isolation-v033.js?v=0.3.3
 
 This experiment splits the previously failing B2 stage into second video texture upload, shader/FBO setup, draw, finish and readback. Each operation is cumulative, so asynchronous GPU work may become observable in a later stage. It then releases resources and temporarily attempts explicit aspect-preserving video element dimensions, restoring modified inline CSS properties at the end or on interruption. The CSS experiment is not a guaranteed fix for hardware compositor behavior or image quality. Observe the first stage where black bars or sharpness change and whether F/G/H recover them. The diagnostic requires no WLED or backend. Runtime behavior on LG remains unverified. If necessary remove the extension and restart playback. TV-side processing remains the preferred architecture; independent decoding beside TorrServer on OpenWrt is a fallback, not implemented.
+
+## Sustained aspect correction experiment (v0.3.4)
+
+Disable previous diagnostics and restart Lampa. Install:
+
+https://yannaev.github.io/lampa-ambilight/aspect-v034.js?v=0.3.4
+
+The 170-second test measures baseline playback, explicit aspect correction before video texture upload, capture at 5 and 15 target FPS, release while retaining geometry, then restoration of original CSS. It renders a diagnostic virtual perimeter of 200 smoothed RGB zones in a small panel. Capture uses a detached 64×36 WebGL framebuffer; no data are transmitted. Observe sharpness and black bars especially during stages B and C. Stage E may reproduce stretching after restoring CSS; restart playback with the extension disabled if necessary. Geometry checks verify DOM bounds, not hardware output quality. Resolution changes trigger recalculation. The implementation is experimental and has not been runtime-tested on LG. The virtual LED preview adds rendering overhead, and physical LED latency is not measured. Server decoding remains a fallback.
