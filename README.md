@@ -27,3 +27,11 @@ Disable all earlier Ambilight extensions and restart Lampa. Add:
 https://yannaev.github.io/lampa-ambilight/isolation.js?v=0.3.1
 
 Play a continuous bright non-DRM widescreen film with known aspect ratio. Observe the actual film, not just the diagnostic text. The 130-second experiment progresses through a baseline, detached WebGL context creation, one texture upload, one capture/readback (including another upload), continuous capture at 1/5/15 FPS, and resource deletion with explicit context-loss request when supported. No canvas is attached to the DOM and no player CSS is changed. Stages are cumulative until release; a persistent effect from an earlier stage may carry forward. The panel reports video dimensions, CSS box dimensions, object-fit, RGB maximum, sample count and mean capture duration. Unchanged DOM geometry does not establish unchanged hardware video output. Note the first stage where aspect ratio, black bars, sharpness or playback changes, and whether release restores quality. Stop playback or remove the extension and restart if quality deteriorates. The experiment is not yet validated on LG hardware. No data are transmitted.
+
+## WebGL operation isolation (v0.3.3)
+
+Disable previous diagnostic plugins, restart Lampa and install:
+
+https://yannaev.github.io/lampa-ambilight/isolation-v033.js?v=0.3.3
+
+This experiment splits the previously failing B2 stage into second video texture upload, shader/FBO setup, draw, finish and readback. Each operation is cumulative, so asynchronous GPU work may become observable in a later stage. It then releases resources and temporarily attempts explicit aspect-preserving video element dimensions, restoring modified inline CSS properties at the end or on interruption. The CSS experiment is not a guaranteed fix for hardware compositor behavior or image quality. Observe the first stage where black bars or sharpness change and whether F/G/H recover them. The diagnostic requires no WLED or backend. Runtime behavior on LG remains unverified. If necessary remove the extension and restart playback. TV-side processing remains the preferred architecture; independent decoding beside TorrServer on OpenWrt is a fallback, not implemented.
