@@ -43,3 +43,11 @@ Disable previous diagnostics and restart Lampa. Install:
 https://yannaev.github.io/lampa-ambilight/aspect-v034.js?v=0.3.4
 
 The 170-second test measures baseline playback, explicit aspect correction before video texture upload, capture at 5 and 15 target FPS, release while retaining geometry, then restoration of original CSS. It renders a diagnostic virtual perimeter of 200 smoothed RGB zones in a small panel. Capture uses a detached 64×36 WebGL framebuffer; no data are transmitted. Observe sharpness and black bars especially during stages B and C. Stage E may reproduce stretching after restoring CSS; restart playback with the extension disabled if necessary. Geometry checks verify DOM bounds, not hardware output quality. Resolution changes trigger recalculation. The implementation is experimental and has not been runtime-tested on LG. The virtual LED preview adds rendering overhead, and physical LED latency is not measured. Server decoding remains a fallback.
+
+## Low-overhead quality benchmark (v0.3.5)
+
+Disable previous diagnostic plugins and restart Lampa. Install:
+
+https://yannaev.github.io/lampa-ambilight/quality-v035.js?v=0.3.5
+
+Stages: 30 seconds baseline, 15 seconds explicit aspect correction, 300 seconds capture at target 15 FPS, 30 seconds released WebGL with corrected aspect retained. The corrected geometry remains until playback ends or the source changes, or the page is hidden. Restart playback with the extension disabled for a clean comparison. Capture uses a detached 64×36 framebuffer and 200 RGB zones with smoothing in typed arrays, without a DOM LED preview. Geometry is checked once per second; reported frame time includes color processing. The diagnostic reports mean/P95 processing time, actual capture FPS, and playback drops when counters are usable. FPS may include repeated source frames. Buffering and pauses suspend the experiment. No network transmission, WLED integration, or server decoding is implemented. Compare the same detailed scene in independent playback sessions; correct DOM geometry does not establish unchanged hardware image quality. This version has not yet been runtime-tested on LG.
