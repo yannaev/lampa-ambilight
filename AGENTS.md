@@ -10,7 +10,7 @@ Project: Lampa Ambilight. Documentation language: Russian; code identifiers in E
 
 ## Current priority
 
-The current diagnostic is quality-v035.js (v0.3.5). Await actual LG test results; do not claim image quality is preserved until visually verified. Target 15 FPS. Do not start production bridge or decorative modes ahead of that gate unless the owner explicitly requests it.
+The current diagnostic is dual-video-v042.js (v0.4.2, second hidden decoder; the displayed video is never touched). Also pending: contrast-v036.js on SDR 1080p content. Await actual LG test results; do not claim image quality is preserved until visually verified. Target 15 FPS. Do not start production bridge or decorative modes ahead of that gate unless the owner explicitly requests it.
 
 ## Engineering rules
 
