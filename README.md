@@ -1,14 +1,46 @@
 # Lampa Ambilight
 
+Экспериментальный Ambilight для LG webOS / Lampa без root и внешнего HDMI-захвата. Основной путь — обработка видеокадров WebGL на телевизоре, целевые 15 FPS, затем OpenWrt Bridge и WLED. Качество исходного изображения имеет приоритет.
+
+**Текущая версия: v0.3.5 — диагностический тест.** Захват и коррекция пропорций продемонстрированы на LG в предыдущих версиях; сохранение исходной чёткости и результат длительного теста ещё не подтверждены. Физическая подсветка, сетевой bridge и Apple Home пока не реализованы/не испытаны.
+
+## Начало работы / передача другому агенту
+
+- [AGENTS.md](AGENTS.md) — обязательный контекст и правила разработки.
+- [docs/status.md](docs/status.md) — текущий статус, история наблюдений, следующий шаг и roadmap.
+- [docs/architecture.md](docs/architecture.md) — архитектура и резервный план.
+- [docs/hardware-power.md](docs/hardware-power.md) — оборудование, расчёт питания, ограничения.
+- [docs/lighting-modes.md](docs/lighting-modes.md) — будущие режимы, расписание, Apple Home.
+- [CHANGELOG.md](CHANGELOG.md) — история версий.
+- [CLAUDE.md](CLAUDE.md) и [.github/copilot-instructions.md](.github/copilot-instructions.md) — инструкции для соответствующих агентов.
+
+## Текущий тест на телевизоре
+
+Отключить предыдущий плагин, перезапустить Lampa и добавить:
+
+```text
+https://yannaev.github.io/lampa-ambilight/quality-v035.js?v=0.3.5
+```
+
+Этапы: 30 с baseline, 15 с коррекция геометрии, 300 с захват 15 FPS, 30 с release с сохранением пропорций. Сравнить одну детализированную сцену с чистым воспроизведением без плагина в независимом сеансе. Зафиксировать чёткость, пропорции, плавность и итоговые метрики. В случае ухудшения отключить плагин и перезапустить воспроизведение.
+
+## Разработка
+
+Диагностика — standalone JavaScript без сборки и внешних зависимостей. GitHub Pages публикует файлы из корня main. Исторические версии сохранены под отдельными именами, за исключением ранних итераций ambilight.js и isolation.js, для которых следует использовать историю Git. Проверка синтаксиса локально: `node --check quality-v035.js`. Реальный webOS требует отдельного теста. Go bridge пока не существует; не нужно поднимать фиктивное окружение для него.
+
+## Архив инструкций экспериментов
+
+Следующие разделы сохранены как исторические инструкции; они описывают состояние на момент публикации соответствующих версий, а не актуальный статус. Актуальные наблюдения находятся в docs/status.md. URL с query-параметром не закрепляет версию содержимого GitHub Pages: isolation.js сейчас содержит v0.3.2, а не v0.3.1.
+
 Experimental WebGL video capture and performance benchmark for Lampa on LG webOS. Version 0.3.0.
 
-## Installation
+### Installation
 
 Enable GitHub Pages from main / root. Remove the previous extension, add the following URL in Lampa, and restart:
 
 https://yannaev.github.io/lampa-ambilight/ambilight.js?v=0.3.0
 
-## Benchmark
+### Benchmark
 
 Play a continuous, bright, moving non-DRM video for about three minutes. The test automatically runs a 10-second baseline without capture, 18 eight-second WebGL capture stages (64×36, 32×18 and 128×72 at 5, 10, 15, 25, 30 and 60 target FPS), and a final 10-second baseline. Playback interruption during a stage resets the benchmark. Capture stops on completion or error.
 
@@ -20,7 +52,7 @@ WebGL capture was demonstrated on one LG television with v0.2.0; this benchmark 
 
 MIT license.
 
-## Video quality isolation experiment (v0.3.1)
+### Video quality isolation experiment (v0.3.1)
 
 Disable all earlier Ambilight extensions and restart Lampa. Add:
 
@@ -28,7 +60,7 @@ https://yannaev.github.io/lampa-ambilight/isolation.js?v=0.3.1
 
 Play a continuous bright non-DRM widescreen film with known aspect ratio. Observe the actual film, not just the diagnostic text. The 130-second experiment progresses through a baseline, detached WebGL context creation, one texture upload, one capture/readback (including another upload), continuous capture at 1/5/15 FPS, and resource deletion with explicit context-loss request when supported. No canvas is attached to the DOM and no player CSS is changed. Stages are cumulative until release; a persistent effect from an earlier stage may carry forward. The panel reports video dimensions, CSS box dimensions, object-fit, RGB maximum, sample count and mean capture duration. Unchanged DOM geometry does not establish unchanged hardware video output. Note the first stage where aspect ratio, black bars, sharpness or playback changes, and whether release restores quality. Stop playback or remove the extension and restart if quality deteriorates. The experiment is not yet validated on LG hardware. No data are transmitted.
 
-## WebGL operation isolation (v0.3.3)
+### WebGL operation isolation (v0.3.3)
 
 Disable previous diagnostic plugins, restart Lampa and install:
 
@@ -36,7 +68,7 @@ https://yannaev.github.io/lampa-ambilight/isolation-v033.js?v=0.3.3
 
 This experiment splits the previously failing B2 stage into second video texture upload, shader/FBO setup, draw, finish and readback. Each operation is cumulative, so asynchronous GPU work may become observable in a later stage. It then releases resources and temporarily attempts explicit aspect-preserving video element dimensions, restoring modified inline CSS properties at the end or on interruption. The CSS experiment is not a guaranteed fix for hardware compositor behavior or image quality. Observe the first stage where black bars or sharpness change and whether F/G/H recover them. The diagnostic requires no WLED or backend. Runtime behavior on LG remains unverified. If necessary remove the extension and restart playback. TV-side processing remains the preferred architecture; independent decoding beside TorrServer on OpenWrt is a fallback, not implemented.
 
-## Sustained aspect correction experiment (v0.3.4)
+### Sustained aspect correction experiment (v0.3.4)
 
 Disable previous diagnostics and restart Lampa. Install:
 
@@ -44,7 +76,7 @@ https://yannaev.github.io/lampa-ambilight/aspect-v034.js?v=0.3.4
 
 The 170-second test measures baseline playback, explicit aspect correction before video texture upload, capture at 5 and 15 target FPS, release while retaining geometry, then restoration of original CSS. It renders a diagnostic virtual perimeter of 200 smoothed RGB zones in a small panel. Capture uses a detached 64×36 WebGL framebuffer; no data are transmitted. Observe sharpness and black bars especially during stages B and C. Stage E may reproduce stretching after restoring CSS; restart playback with the extension disabled if necessary. Geometry checks verify DOM bounds, not hardware output quality. Resolution changes trigger recalculation. The implementation is experimental and has not been runtime-tested on LG. The virtual LED preview adds rendering overhead, and physical LED latency is not measured. Server decoding remains a fallback.
 
-## Low-overhead quality benchmark (v0.3.5)
+### Low-overhead quality benchmark (v0.3.5)
 
 Disable previous diagnostic plugins and restart Lampa. Install:
 
