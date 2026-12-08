@@ -80,3 +80,6 @@ https://yannaev.github.io/lampa-ambilight/sub-live-v038.js?v=0.3.8
 
 ### v0.3.7 NONE — результат LG
 Владелец подтвердил изменение контраста на B (texImage2D с UNPACK_COLORSPACE_CONVERSION_WEBGL=NONE). Фото на C показывает RGB peak 0 после одиночного draw/readback, исходное разрешение 3832×1600, box 1920×802. Отключение преобразования не устранило визуальную регрессию. Единственный нулевой readback не доказывает, что все кадры будут чёрными, но полезный захват не подтверждён. Следующий тест alternative-stream-v037.js: наличие captureStream и видеотреков, визуальная оценка, без извлечения пикселей. Причина внутри webOS не установлена.
+
+### v0.3.7 STREAM / v0.3.9
+Владелец подтвердил один видеотрек captureStream и отсутствие визуального изменения картинки на этапе B. Доступ к пикселям пока не проверен. Новый тест stream-pixels-v039.js: 0 baseline, A MediaStream + отдельный muted offscreen video, B Canvas2D mirror 5 FPS, C WebGL mirror 5 FPS, F release; по 10 секунд. Исходный видеоэлемент не используется для draw/upload и его CSS не меняется. Лог сохраняет число кадров, peak, mean, lit, changed, ошибки, готовность mirror. Стадии накопительные: если B изменит картинку, C нельзя считать независимым. Синтаксис проверен, LG и Pages не проверены. URL https://yannaev.github.io/lampa-ambilight/stream-pixels-v039.js .
